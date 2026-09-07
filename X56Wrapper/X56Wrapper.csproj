@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>1701;1702;IDE0063;IDE0290</NoWarn>
+    <AssemblyTitle>X56 Wrapper</AssemblyTitle>
+    <AssemblyName>X56Wrapper</AssemblyName>
+    <Version>2.0.0</Version>
+    <Authors>Dante Karl Wackermann</Authors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.11" />
+  </ItemGroup>
+
+</Project>
