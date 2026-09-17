@@ -1,59 +1,71 @@
-﻿using Microsoft.Extensions.Logging;
+﻿#pragma warning disable CA1873
+
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace X56Wrapper
+namespace neXn.X56.DirectOutput
 {
-    public class X56
+    public partial class X56Device : IDisposable
     {
         private readonly ILogger _logger;
+        private bool _isOpen;
         private readonly List<(Guid, IntPtr)> _deviceHandles = [];
         private bool _enumerationReady;
-        private readonly DirectOutput dcObj;
         private DirectOutput.EnumarateCallback cbFuncEnumarateDevice;
         private DirectOutput.DeviceCallback cbFuncNewDevice;
+        private static readonly Guid ThrottleGuid = new("EE9E44A9-46CD-470B-B650-9C5859992240");
+        private static readonly Guid StickGuid = new("40D17E5E-8091-409F-A2B5-24EF1915A812");
 
-        public (Guid, IntPtr)[] DeviceHandles => [.. this._deviceHandles];
+        internal IDirectOutput _directOutput;
 
-        #region Ctor
-        public X56(ILogger logger = null)
-        {
-            _logger = logger;
-            dcObj = new(logger: logger);
-        }
-        #endregion
+        public (Guid, IntPtr)[] DeviceHandles => [.. _deviceHandles];
 
         private void EnumCallback(IntPtr device, IntPtr target)
         {
             // GUIDs
             // {EE9E44A9-46CD-470B-B650-9C5859992240} == THROTTLE
             // {40D17E5E-8091-409F-A2B5-24EF1915A812} == STICK
-            this._deviceHandles.Add((this.dcObj.GetDeviceType(device), device));
+            _deviceHandles.Add((_directOutput.GetDeviceType(device), device));
 
-            _logger?.LogTrace("Callback from device: {DeviceType}", this.dcObj.GetDeviceType(device).ToString());
+            this.LogCallbackMessage(_directOutput.GetDeviceType(device));
 
             _enumerationReady = true;
         }
 
         private void DeviceCallback(IntPtr device, bool added, IntPtr target)
         {
-            _logger?.LogTrace("Callback from device: {DeviceType}", this.dcObj.GetDeviceType(device).ToString());
-
-            bool fnd = false;
-            foreach (var dcv in this._deviceHandles)
+            if (added)
             {
-                if (dcv.Item1 == this.dcObj.GetDeviceType(device))
+                if (_deviceHandles.Any(x => x.Item2 == device))
                 {
-                    // need to be improved to actually update the DeviceHandles List (adding & removing items)
-                    fnd = true;
+                    return;
                 }
+
+                Guid deviceType = _directOutput.GetDeviceType(device);
+
+                _deviceHandles.Add((deviceType, device));
+
+                this.LogCallbackMessage(deviceType);
+
+                return;
             }
-            if (!fnd)
+
+            int index = _deviceHandles.FindIndex(x => x.Item2 == device);
+
+            if (index < 0)
             {
-                this._deviceHandles.Add((this.dcObj.GetDeviceType(device), device));
+                return;
             }
+
+            Guid removedDeviceType = _deviceHandles[index].Item1;
+
+            _deviceHandles.RemoveAt(index);
+
+            this.LogCallbackMessage(removedDeviceType);
         }
 
         private async Task<bool> SendToDevice(DeviceSelection device, int color, short brightness)
@@ -66,22 +78,22 @@ namespace X56Wrapper
 
             await Task.Run(() =>
             {
-                (Guid, nint) throttle = this._deviceHandles.FirstOrDefault(x => x.Item1.ToString().StartsWith("EE9E44A9", StringComparison.CurrentCultureIgnoreCase));
-                (Guid, nint) stick = this._deviceHandles.FirstOrDefault(x => x.Item1.ToString().StartsWith("40D17E5E", StringComparison.CurrentCultureIgnoreCase));
+                (Guid, nint) throttle = _deviceHandles.FirstOrDefault(x => x.Item1 == ThrottleGuid);
+                (Guid, nint) stick = _deviceHandles.FirstOrDefault(x => x.Item1 == StickGuid);
 
                 switch (device)
                 {
-                    case 0: // Stick
+                    case DeviceSelection.Stick:
                         {
                             this.SetLedObject(stick.Item2, color, brightness);
                             break;
                         }
-                    case (DeviceSelection)1: // Throttle
+                    case DeviceSelection.Throttle:
                         {
                             this.SetLedObject(throttle.Item2, color, brightness);
                             break;
                         }
-                    case (DeviceSelection)2: // Both
+                    case DeviceSelection.Both:
                         {
                             this.SetLedObject(throttle.Item2, color, brightness);
                             this.SetLedObject(stick.Item2, color, brightness);
@@ -92,45 +104,69 @@ namespace X56Wrapper
 
             return true;
         }
-
         private void SetLedObject(nint deviceHandle, int color, short brightness)
         {
-            this.dcObj.AddPage(deviceHandle, 1, 1);
-            this.dcObj.SetLed(deviceHandle, 1, 0, brightness);
-            this.dcObj.SetLed(deviceHandle, 1, 1, color);
-            this.dcObj.RemovePage(deviceHandle, 1);
+            _directOutput.AddPage(deviceHandle, 1, 1);
+            _directOutput.SetLed(deviceHandle, 1, 0, brightness);
+            _directOutput.SetLed(deviceHandle, 1, 1, color);
+            _directOutput.RemovePage(deviceHandle, 1);
         }
+
+        #region Ctor
+        public X56Device(ILogger logger = null)
+        {
+            _logger = logger ?? NullLogger.Instance;
+            _directOutput = new DirectOutput(logger: logger);
+        }
+        #endregion
 
         public bool Open()
         {
+            if (_isOpen)
+            {
+                return true;
+            }
+
             try
             {
                 // Enumaration of DirectInput devices
-                this.dcObj.Initialize();
+                _directOutput.Initialize();
                 this.cbFuncEnumarateDevice = this.EnumCallback;
-                this.dcObj.Enumerate(this.cbFuncEnumarateDevice);
+                _directOutput.Enumerate(this.cbFuncEnumarateDevice);
                 this.cbFuncNewDevice = this.DeviceCallback;
-                this.dcObj.RegisterDeviceCallback(this.cbFuncNewDevice);
+                _directOutput.RegisterDeviceCallback(this.cbFuncNewDevice);
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error initializing DirectOutput");
+                _logger.LogError(ex, "Error initializing DirectOutput");
                 return false;
             }
+
+            _isOpen = true;
             return true;
         }
 
         public bool Close()
         {
+            if (!_isOpen)
+            {
+                return true;
+            }
+
             try
             {
-                this.dcObj.Deinitialize();
+                _directOutput.Deinitialize();
+
+                _isOpen = false;
+                _deviceHandles.Clear();
+                _enumerationReady = false;
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error closing DirectOutput");
+                _logger.LogError(ex, "Error closing DirectOutput");
                 return false;
             }
+
             return true;
         }
 
@@ -143,5 +179,32 @@ namespace X56Wrapper
         {
             return await this.SendToDevice(device, color, brightness);
         }
+
+        #region Logging
+        [LoggerMessage(Level = LogLevel.Trace, Message = "Callback from device: {DeviceType}")]
+        private partial void LogCallbackMessage(Guid deviceType);
+        #endregion
+
+        #region Dispose
+        private bool disposedValue;
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                if (disposing)
+                {
+                    this.Close();
+                }
+
+                disposedValue = true;
+            }
+        }
+
+        public void Dispose()
+        {
+            this.Dispose(disposing: true);
+            GC.SuppressFinalize(this);
+        }
+        #endregion
     }
 }

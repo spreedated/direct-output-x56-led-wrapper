@@ -1,5 +1,7 @@
 # Saitek/Logitech X56 - DirectOutput LED Wrapper
 
+[![NuGet](https://img.shields.io/nuget/v/neXn.X56.DirectOutput?style=flat-square&logo=nuget&label=NuGet)](https://www.nuget.org/packages/neXn.X56.DirectOutput)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/neXn.X56.DirectOutput?style=flat-square&logo=nuget&label=Downloads)](https://www.nuget.org/packages/neXn.X56.DirectOutput)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=flat-square&logo=windows&logoColor=white)](#)
 [![License](https://img.shields.io/github/license/spreedated/direct-output-x56-led-wrapper?style=flat-square)](LICENSE.txt)
@@ -22,8 +24,6 @@ The project has since been completely refactored back to C# and modernized for .
 
 ## Features
 
-- Written in modern C#
-- Targets .NET 10.0-windows
 - Simple API for controlling X56 LEDs
 - RGB color support
 - LED brightness control
@@ -39,21 +39,31 @@ The project has since been completely refactored back to C# and modernized for .
 
 ## Requirements
 
-- Windows
-- .NET 10
 - Saitek / Logitech X56 HOTAS
 - Logitech/Saitek DirectOutput driver / SDK providing DirectOutput.dll
 
 Because the wrapper communicates with the native DirectOutput library, it is intended for **Windows x64**.
 
+## Usage
+
+```csharp
+using neXn.X56.DirectOutput;
+
+using X56Device device = new();
+
+if (!device.Open())
+{
+    return;
+}
+
+await device.SetLed(DeviceSelection.Both,255, 0, 0, 100);
+```
+
 ## Setup
 
-Add a reference to `X56Wrapper.dll` to your project.
-
+Add a reference to `neXn.X56.DirectOutput.dll` to your project.
 Alternatively, add the wrapper project directly as a project reference.
-
 Make sure the required Logitech/Saitek `DirectOutput.dll` is available to the application at runtime.
-
 A complete example is included in the demo project.
 
 ## Why This Wrapper?
@@ -114,9 +124,7 @@ Feel free to:
 
 ## Credits
 
-Based on the original DirectOutput C# wrapper by:
-
-https://github.com/nikburnt/saitek-direct-output-csharp-wrapper
+Based on the original [Saitek DirectOutput C# wrapper by nikburnt](https://github.com/nikburnt/saitek-direct-output-csharp-wrapper).
 
 ## License
 

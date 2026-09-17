@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace X56Wrapper
+namespace neXn.X56.DirectOutput
 {
     public class RegistryValueNotFoundException : Exception
     {

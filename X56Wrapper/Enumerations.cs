@@ -1,4 +1,4 @@
-﻿namespace X56Wrapper
+﻿namespace neXn.X56.DirectOutput
 {
     public enum DeviceSelection
     {

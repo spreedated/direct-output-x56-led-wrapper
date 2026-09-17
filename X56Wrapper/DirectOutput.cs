@@ -5,14 +5,14 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace X56Wrapper
+namespace neXn.X56.DirectOutput
 {
-    internal class DirectOutput
+    public class DirectOutput : IDirectOutput
     {
+        public const int IsActive = 0x1;
         private readonly ILogger _logger;
         private const string INVALID_DEVICE_HANDLE = "Invalid device handle.";
         private const string INVALID_ARGUMENT = "Invalid argument.";
-        public const int IsActive = 0x1;
 
         // Callbacks
         public delegate void EnumarateCallback(IntPtr device, IntPtr target);
@@ -48,7 +48,7 @@ namespace X56Wrapper
         private DirectOutput_SetLed _setLed;
 
         private const string directOutputKey = @"SOFTWARE\Saitek\DirectOutput";
-        private IntPtr hModule;
+        private readonly IntPtr hModule;
 
         #region Ctor
         public DirectOutput(string libPath = null, ILogger logger = null)
@@ -240,9 +240,9 @@ namespace X56Wrapper
             return guidType;
         }
 
-        public void AddPage(IntPtr device, int page, int flags)
+        public void AddPage(IntPtr device, int page, int active)
         {
-            int retVal = this._addPage(device, page, flags);
+            int retVal = this._addPage(device, page, active);
 
             if (retVal != HResultException.S_OK)
             {
@@ -277,9 +277,9 @@ namespace X56Wrapper
             }
         }
 
-        public void SetLed(IntPtr device, int page, int index, int value)
+        public void SetLed(IntPtr device, int page, int led, int value)
         {
-            int retVal = this._setLed(device, page, index, value);
+            int retVal = this._setLed(device, page, led, value);
 
             if (retVal != HResultException.S_OK)
             {

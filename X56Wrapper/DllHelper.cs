@@ -2,7 +2,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace X56Wrapper
+namespace neXn.X56.DirectOutput
 {
     public class DllHelper
     {

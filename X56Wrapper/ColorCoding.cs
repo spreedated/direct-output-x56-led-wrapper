@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace X56Wrapper
+namespace neXn.X56.DirectOutput
 {
     public static class ColorCoding
     {

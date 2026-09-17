@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\X56Wrapper\X56Wrapper.csproj" />
+    <ProjectReference Include="..\X56Wrapper\neXn.X56.DirectOutput.csproj" />
   </ItemGroup>
 
   <ItemGroup>

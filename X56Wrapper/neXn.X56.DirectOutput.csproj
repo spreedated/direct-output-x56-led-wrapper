@@ -1,0 +1,47 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    
+    <AssemblyTitle>neXn.X56.DirectOutput</AssemblyTitle>
+    <AssemblyName>neXn.X56.DirectOutput</AssemblyName>
+
+    <NoWarn>1701;1702;IDE0063;IDE0290</NoWarn>
+
+    <PackageId>neXn.X56.DirectOutput</PackageId>
+    <Title>neXn.X56.DirectOutput</Title>
+    
+    <Version>2.1.0</Version>
+    <Authors>Dante Karl Wackermann</Authors>
+
+    <PackageDescription>A lightweight .NET wrapper for controlling the RGB LED lighting of the Logitech/Saitek X56 through the DirectOutput API.</PackageDescription>
+
+    <PackageTags>x56;logitech;saitek;directoutput;led;rgb;hotas;flight-simulator</PackageTags>
+
+    <PackageProjectUrl>https://github.com/spreedated/direct-output-x56-led-wrapper</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/spreedated/direct-output-x56-led-wrapper.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+
+    <IsPackable>true</IsPackable>
+
+    <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
+
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <Deterministic>true</Deterministic>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+  </ItemGroup>
+
+</Project>

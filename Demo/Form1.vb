@@ -1,11 +1,11 @@
 ﻿Imports Microsoft.Extensions.Logging
 Imports Serilog
 Imports Serilog.Extensions.Logging
-Imports X56Wrapper
+Imports neXn.X56.DirectOutput
 
 Public Class Form1
     Dim _logger As Microsoft.Extensions.Logging.ILogger
-    Dim x56wrapper As X56
+    Dim x56wrapper As X56Device
 
     Private Sub SetupLogger()
         Log.Logger = New LoggerConfiguration() _
@@ -19,7 +19,7 @@ Public Class Form1
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         SetupLogger()
 
-        x56wrapper = New X56(_logger)
+        x56wrapper = New X56Device(_logger)
 
         Dim dcvs As Array
         dcvs = [Enum].GetValues(Of DeviceSelection)()
