@@ -3,6 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/neXn.X56.DirectOutput?style=flat-square&logo=nuget&label=NuGet)](https://www.nuget.org/packages/neXn.X56.DirectOutput)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/neXn.X56.DirectOutput?style=flat-square&logo=nuget&label=Downloads)](https://www.nuget.org/packages/neXn.X56.DirectOutput)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-11.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=flat-square&logo=windows&logoColor=white)](#)
 [![License](https://img.shields.io/github/license/spreedated/direct-output-x56-led-wrapper?style=flat-square)](LICENSE.txt)
 [![Last Commit](https://img.shields.io/github/last-commit/spreedated/direct-output-x56-led-wrapper?style=flat-square)](https://github.com/spreedated/direct-output-x56-led-wrapper/commits/master)
@@ -20,7 +21,7 @@ This project originally started roughly ten years ago as my Visual Basic wrapper
 
 It was based on the original C# DirectOutput wrapper by nikburnt and specifically simplified the parts required for controlling the X56 LEDs.
 
-The project has since been completely refactored back to C# and modernized for .NET 10 / Windows.
+The project has since been completely refactored back to C# and modernized for .NET 11 / Windows.
 
 ## Features
 
