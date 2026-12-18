@@ -1,20 +1,20 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFrameworks>net10.0-windows;net11.0-windows</TargetFrameworks>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     
     <AssemblyTitle>neXn.X56.DirectOutput</AssemblyTitle>
     <AssemblyName>neXn.X56.DirectOutput</AssemblyName>
-    <Version>2.1.0</Version>
+    <Version>2.1.1</Version>
 
     <NoWarn>1701;1702;IDE0063;IDE0290</NoWarn>
 
     <!-- NuGet identity -->
     <Title>neXn.X56.DirectOutput</Title>
     <PackageId>neXn.X56.DirectOutput</PackageId>
-    <PackageVersion>2.1.0</PackageVersion>
+    <PackageVersion>2.1.1</PackageVersion>
     <Authors>Dante Karl Wackermann</Authors>
 
     <!-- Description -->
@@ -61,7 +61,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
   </ItemGroup>
 
 </Project>
